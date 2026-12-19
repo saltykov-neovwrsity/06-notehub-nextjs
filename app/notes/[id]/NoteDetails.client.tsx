@@ -2,12 +2,20 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
-import { noteOptions } from '@/lib/api/queries';
+import { fetchNoteById } from '@/lib/api';
 import css from './NoteDetails.module.css';
 
 export default function NoteDetailsClient() {
   const { id } = useParams<{ id: string }>();
-  const { data: note, isLoading, error } = useQuery(noteOptions(id));
+  const {
+    data: note,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ['note', id],
+    queryFn: ({ signal }) => fetchNoteById(id, signal),
+    refetchOnMount: false,
+  });
 
   if (isLoading) return <p>Loading, please wait...</p>;
   if (error || !note) return <p>Something went wrong.</p>;
